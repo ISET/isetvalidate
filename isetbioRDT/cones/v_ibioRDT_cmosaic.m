@@ -38,15 +38,25 @@ cMosaic.compute(oi);
 
 %% Check that they are within Poisson noise of what we expected at some point when this was created.
 sumA = sum(cMosaic.absorptions(:));
-expectedSumA = 3738338;
+
+% Reference value changes because of BAW fixes to irradiance formula in ISETCam,
+% November 2026.  
+% expectedSumA = 3738338;
+expectedSumA = 3764268;
+
 UnitTest.assert((sumA < (expectedSumA + 4*sqrt(expectedSumA))),'Not too hot... ');
 UnitTest.assert((sumA > (expectedSumA - 4*sqrt(expectedSumA))),'Not too cold.. ');
 
 %% Do the whole thing again, but with the macular pigment set to zero
+%
+% Reference value changes because of BAW fixes to irradiance formula in ISETCam,
+% November 2026.  
 cMosaic.macular.density = 0;
 cMosaic.compute(oi);
 sumA = sum(cMosaic.absorptions(:));
-expectedSumA = 4.1820e+06;
+
+% expectedSumA = 4.1820e+06;
+expectedSumA = 4214346
 UnitTest.assert((sumA < (expectedSumA + 4*sqrt(expectedSumA))),'Not too many.. ');
 UnitTest.assert((sumA > (expectedSumA - 4*sqrt(expectedSumA))),'Not too few... ');
 

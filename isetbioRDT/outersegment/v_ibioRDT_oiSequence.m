@@ -46,12 +46,16 @@ ois = oisCreate('harmonic','blend',weights, 'testParameters',hparams,'sceneParam
 tolerance = 1E-3;
 
 % Check the oiCreate part
+%
+% Updated check value for November 2026 changes to irradiance calculation
 photonsFixed = oiGet(ois.oiFixed,'photons');
-quantityOfInterest = sum(photonsFixed(:))/1.3085e+19 - 1;
+%quantityOfInterest = sum(photonsFixed(:))/1.3085e+19 - 1;
+quantityOfInterest = sum(photonsFixed(:))/1.318184798893664e+19 - 1;
 UnitTest.assertIsZero(quantityOfInterest,'oiFixed photons',tolerance);
 
 photonsModulated = oiGet(ois.oiModulated,'photons');
 quantityOfInterest = sum(photonsModulated(:))/1.3085e+19 - 1;
+quantityOfInterest = sum(photonsModulated(:))/1.318184798893664e+19 - 1;
 UnitTest.assertIsZero(quantityOfInterest,'oiModulated photons',tolerance);
 
 % This tests the generation of the sequence because the sequence is built

@@ -145,9 +145,13 @@ function ValidationFunction(runTimeParams)
     title('550 nm');
 
     % April, 2024. These asserts both pass.
-    assert(abs( mean(theOiPhotons(:))/6.9956e+13 - 1) < 1e-4);
-    assert(abs( mean(theOiPhotons1(:))/6.9956e+13 - 1) < 1e-4);
-    
+    % Updated November 2026 because of changes in ISETCam to irradiance
+    % calc.
+    % assert(abs( mean(theOiPhotons(:))/6.9956e+13 - 1) < 1e-4);
+    % assert(abs( mean(theOiPhotons1(:))/6.9956e+13 - 1) < 1e-4);
+    assert(abs( mean(theOiPhotons(:))/7.047302044052288e+13 - 1) < 1e-4);
+    assert(abs( mean(theOiPhotons1(:))/7.047302044052288e+13 - 1) < 1e-4);
+
     theTolerance = mean(theOiPhotons(:))*toleranceFraction;
     UnitTest.validationData('humanWVFFromScenePhotons', theOiPhotons, ...
         'UsingTheFollowingVariableTolerancePairs', ...
