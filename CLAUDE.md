@@ -37,9 +37,9 @@ ISETBioCSFGenerator tutorials and examples are clean on current code, with one
 validation check removed (see "Open issue" below). The isetbio and isetcam
 example runs have not been repeated since 2026-12-17.
 
-Code state: isetcam `tests_dhb` at `c4049c5f`, isetbio `tests_dhb` at `90b79103`
+Code state: isetcam `tests_dhb` at `ffaf81e1`, isetbio `tests_dhb` at `a8faa8d2`
 (includes Nicolas's fixes of 2026-12-18 to 12-20 and a merge of isetbio `main`),
-ISETBioCSFGenerator `main` at `a8c5a2f`. All pushed. The pull requests from the
+ISETBioCSFGenerator `main` at `a8bffed`. All pushed. The pull requests from the
 two `tests_dhb` branches into `main` were still open on 2026-12-21; David is
 waiting for Brian Wandell to review them.
 
@@ -131,15 +131,40 @@ seeded can change the sequence of random draws elsewhere in a run, so calls that
 pass today could fail the 1% check afterwards. That is expected and easy to mop
 up (recompute and update the stored values), but plan for it.
 
+### Stage tutorials, lattice gallery and R2027a (2026-12-22)
+
+- Stage tutorials (`t_mRGCMosaicSynthesizeAtStage1/2/3` in isetbio): run in
+  order with default arguments from a clean start (no
+  `isetbio/local/rgcResources/intermediateFiles`), all three ran to completion
+  in R2026a and in the R2027a prerelease. "Ran to completion" means no error;
+  the output was not inspected. Their examples were not run. All three still
+  carry `% SkipFile` and `% UTTBSkip` in the header and `% ETTBSkip` in the
+  examples, so no runner executes them.
+- Lattice generation (which Stage 1 does by default) used to write into
+  `isetbio/data/datafiles/rgc/lattices` and `.../cones/lattices`, leaving
+  untracked files in the tracked tree. It now writes to
+  `isetbio/local/lattices/{rgc,cones}` via `retinalattice.galleryDir` (isetbio
+  `7e216e0b`). Lattices someone generated into the old folders must be moved
+  by hand; there is no fallback lookup. After the move, Stage 1,
+  `test_dataPaths` and a small `cMosaic` build were checked in R2026a; Stages
+  2 and 3 were not rerun.
+- The isetbio local hook template's fallback `validationRootDir` is now
+  `isetbio/local/validation` (same commit). David's own
+  `~/Documents/MATLAB/localHookFolder/isetbioLocalHook.m` was changed to
+  match. Neither has been exercised since.
+- R2027a prerelease is at `/Applications/MATLAB_R2027a/matlab.root/bin/matlab`.
+  It removed the `GraphicsSmoothing` figure property, which broke `ieFigure`;
+  that is guarded in isetcam `ffaf81e1` (not rerun in R2026a since the edit).
+  The remaining R2027a items are listed in isetbio's `CLAUDE.md` under "Open
+  Work: MATLAB R2027a Prerelease Glitches".
+
 ### Not verified here
 
-- Stage tutorials (`t_mRGCMosaicSynthesizeAtStage1/2/3` in isetbio): Nicolas
-  committed "Fixed mRGCTutorials Stages 1 - 3" on `tests_dhb`, but they have not
-  been run here since. As of isetbio `7ca143ac` all three carried `% SkipFile`
-  and `% UTTBSkip` in the header and `% ETTBSkip` in the examples block; check
-  whether those markers are still there.
 - The photocurrent tutorial has not been rerun since the check on its second
   call was removed. Its first call passed in two runs on 2026-12-22.
+- The isetbio and isetcam test suites and example runs, and the RDT full
+  validation, have not been run since Nicolas's commits of 2026-12-18 to 12-20
+  or since the 2026-12-22 changes above.
 
 ### TODO, in order
 
@@ -150,7 +175,10 @@ up (recompute and update the stored values), but plan for it.
    which, and those then need updating too.
 2. Rerun `ieValidate('csfgenerator','tutorials')` and
    `ieExamples('csfgenerator')` in full to confirm a clean pass on current code.
-3. Rerun `ieExamples('isetbio')` and `ieExamples('isetcam')` to confirm they are
-   clean. Run the Stage tutorials as a set from a clean checkout; if they work,
-   take the skip markers off.
-4. Follow the two `tests_dhb` pull requests through to merge.
+3. Rerun `ieExamples('isetbio')` and `ieExamples('isetcam')`, the isetbio and
+   isetcam test suites, and `ieValidateRDTFullAll`, to confirm they are clean.
+4. Stage tutorials: run their examples in order. If those work, take the skip
+   markers off all three as a set.
+5. Follow the two `tests_dhb` pull requests through to merge.
+6. Work through the R2027a list in isetbio's `CLAUDE.md`, including a full run
+   of the suites in R2027a.
