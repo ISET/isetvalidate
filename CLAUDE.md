@@ -27,89 +27,76 @@
   `isetcam/validate` (`ieTutorialTest`, `isetbioTutorialTest`, and the sample
   runners).
 
-## Open work: example and tutorial failures (status 2026-12-17)
+## Open work: example and tutorial failures (status 2026-12-22)
 
 Remove this section once the TODO list below is done.
 
+### Where things stand
+
+ISETBioCSFGenerator tutorials and examples are clean on current code, with one
+validation check removed (see "Open issue" below). The isetbio and isetcam
+example runs have not been repeated since 2026-12-17.
+
+Code state: isetcam `tests_dhb` at `c4049c5f`, isetbio `tests_dhb` at `90b79103`
+(includes Nicolas's fixes of 2026-12-18 to 12-20 and a merge of isetbio `main`),
+ISETBioCSFGenerator `main` at `a8c5a2f`. All pushed. The pull requests from the
+two `tests_dhb` branches into `main` were still open on 2026-12-21; David is
+waiting for Brian Wandell to review them.
+
+Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/` and the
+matching `logfiles/` folders (untracked, not committed).
+
 ### What was run
 
-On 2026-12-17, in separate `-nodisplay -batch` sessions: `ieExamples('isetcam')`,
-`ieExamples('isetbio')`, `ieExamples('csfgenerator')`, and
-`ieValidate('csfgenerator','tutorials')`. Summaries are in
-`outputfiles/2026-12-17/` and `logfiles/2026-12-17/` (untracked, not committed).
+- 2026-12-17: `ieExamples('isetcam')`, `ieExamples('isetbio')`,
+  `ieExamples('csfgenerator')`, `ieValidate('csfgenerator','tutorials')`.
+- 2026-12-21, after pulling Nicolas's fixes: the two csfgenerator runs again.
+  Tutorials: 22 passed, 1 failed (photocurrent tutorial, threshold mismatch),
+  1 skipped (`t_rasterAOSLO_FullBiophysicalOS`). Examples: 14 passed, 3 failed
+  (threshold mismatches in the EM, temporal filter and tumbling E files).
+- 2026-12-22, after updating stored thresholds: the example runner on
+  `t_BerkeleyAOTumblingEThreshold`, `t_spatialCSF_EMExamples`,
+  `t_spatialCSF_TemporalFilterExamples` and `t_spatialCSF_mRGCExamples`. All four
+  pass, every validated call. The full csfgenerator runs were not repeated.
 
-Code state at the end of the day: isetcam `tests_dhb` at `c4049c5f`, isetbio
-`tests_dhb` at `36c48f07` (includes a merge of isetbio `main` through
-`04a89b05`), ISETBioCSFGenerator `main` at `19ebcf2`. All pushed.
-
-### Resolved on 2026-12-17
+### Resolved
 
 - ISETCam examples: the two failures (`wvfPupilFunction`, `imagehc2rgb`) were
   no-display artefacts. Fixed in isetcam `c4049c5f`.
 - The second `ieContentsUpdate` example rewrote `isetbio/utility/Contents.m`
   during the example run. Marked `% ETTBSkip` in isetcam `927a8fb8`. David has
   posted an issue about `ieContentsUpdate` dropping entries for files that exist.
-- `t_mRGCMosaicSynthesizeAtStage1/2/3` in isetbio are treated as a set. All three
-  carry `% SkipFile` and `% UTTBSkip` in the header and `% ETTBSkip` in the
-  examples block (isetbio `7ca143ac`), so no runner executes them.
+- The deliberate `error('trace where it came from')` in
+  `isetbio/wrappers/optics/computePSFandOTF.m` is commented out (Nicolas).
+  `t_spatialCSF` and the tutorials on the same optics path run again.
+- The `StrehlRatioOptimizedParams` field error in `nreNoiseFreeMetaContrast.m` is
+  fixed (Nicolas). `t_isoresponseLMplaneEllipses`, `t_spatialCSF_mRGCExamples`
+  and the sixth `t_spatialCSF` example call run.
+- Stored thresholds are updated in ISETBioCSFGenerator. Nicolas updated
+  `t_spatialCSF` (five calls) and `t_spatialCSF_mRGCExamples` in `ef7d441`. We
+  updated the first call of the photocurrent tutorial (`6dc4660`) and the EM,
+  temporal filter and tumbling E examples (`a8c5a2f`), each with a dated
+  comment. The unused `validationThresholdsForZ1Z2Z3setTo0` alternates were
+  deleted.
 
-### With Nicolas (handed off 2026-12-17, do not fix here)
+### Basis for the threshold updates
 
-1. `isetbio/wrappers/optics/computePSFandOTF.m` line 62 has a deliberate
-   `error('trace where it came from')`, added in `eca75cdf` on 2026-12-17. It is
-   on isetbio `main` and `tests_dhb`. It stops `t_spatialCSF` and everything that
-   uses the same Polans optics path before any threshold is computed.
-2. `Unrecognized field name "StrehlRatioOptimizedParams"` at
-   `ISETBioCSFGenerator/computeFunctions/noiseFreeResponse/nreNoiseFreeMetaContrast.m`
-   line 160. Hits `t_isoresponseLMplaneEllipses`, `t_spatialCSF_mRGCExamples`,
-   and the sixth (mRGC) call in the `t_spatialCSF` examples block.
-3. Stage tutorials: Stage 2 defaults do not run stage 2C, so Stage 3 cannot find
-   `centerConnectedOverlap`. With that supplied, Stage 3 fails on
-   `Unrecognized field name "zeroedPistonAndTiltZernikeCoefficients"` in
-   `RGCMosaicConstructor.helper.optics.optimizedStrehlRatioPSF`.
-4. A stray `options.neuronType` line with no semicolon in the Stage 1 tutorial.
+The updates assume the shifts come from the ISETCam image irradiance fix
+(`bfed930f`, PRs #46 and #47, merged 2026-11-19). Evidence:
 
-### ISETBioCSFGenerator threshold mismatches
+- On 2026-12-17, with ISETCam at `663e219f` (the last commit before PR #46),
+  every validated call that completed passed against the old stored values:
+  tumbling E, `t_spatialCSF` calls 1 to 5, both EM calls, and the first six
+  temporal filter calls. The seventh temporal filter call and the photocurrent
+  tutorial were never run against old ISETCam, and David decided not to finish
+  that test.
+- Seed test on 2026-12-21: rerunning two `t_spatialCSF` calls with rng seeds 1
+  to 8 moved the thresholds by about 5 to 10% (standard deviation across seeds).
+  That is as large as the shifts being explained. So the stored values are
+  reproducible only because the seed is fixed, and the 1% check is a "nothing
+  changed at all" check.
 
-Five cases failed the 1% validation check against current ISETCam. These are the
-values computed on 2026-12-17 before the isetbio merge, with the stored values
-they were compared to:
-
-| Case | Computed | Stored |
-|---|---|---|
-| `t_spatialCSF` examples, call 1 | 0.0393, 0.0787, 0.1459, 0.6844 | 0.0418, 0.0783, 0.1540, 0.6759 |
-| `t_spatialCSF_EMExamples`, example 1 | 0.0187, 0.0347, 0.0746, 0.4078 | 0.0194, 0.0368, 0.0766, 0.4235 |
-| `t_spatialCSF_TemporalFilterExamples`, example 1 | 0.0200, 0.0353, 0.0714, 0.2962 | 0.0208, 0.0370, 0.0770, 0.3300 |
-| `t_spatialCSFCMosaicEyeMovementsPhotocurrent` tutorial | 0.0106, 0.0185, 0.0577, 0.2123 | 0.0108, 0.0203, 0.0613, 0.2277 |
-| `t_BerkeleyAOTumblingEThreshold`, example 1 | 0.030 deg | 0.027 deg |
-
-Each run stopped at its first mismatch, so the later validated calls in those
-files have no current-code numbers yet.
-
-The hypothesis is that these shifts come from the ISETCam image irradiance fix
-(`bfed930f`, PRs #46 and #47, merged 2026-11-19). The test was to rerun with
-current isetbio and ISETBioCSFGenerator against ISETCam at `663e219f`, the last
-commit before PR #46, with the `computePSFandOTF` error line bypassed:
-
-| Case | Against pre-irradiance ISETCam |
-|---|---|
-| `t_BerkeleyAOTumblingEThreshold` | passes validation (0.027 deg) |
-| `t_spatialCSF` examples | calls 1 to 5 pass validation; call 6 hits the Strehl field bug |
-| `t_spatialCSF_EMExamples` | both validated calls pass |
-| `t_spatialCSF_TemporalFilterExamples` | first 6 validated calls pass; run stopped by hand before the rest |
-| `t_spatialCSFCMosaicEyeMovementsPhotocurrent` | NOT RUN (run stopped by hand before reaching it) |
-
-So every validated call that completed against pre-irradiance ISETCam passed,
-and none failed. The test is incomplete for the last calls of the temporal
-filter examples and for the photocurrent tutorial. The plan is to rerun all of
-them against pre-irradiance ISETCam once Nicolas's fixes are in.
-
-Note that the photocurrent tutorial was already marked broken in the 2026-07-21
-run, before the irradiance change.
-
-### How to repeat the old-ISETCam test
-
-The scratch checkout used for this is temporary and may be gone. To recreate it:
+To repeat the old-ISETCam test, make a detached worktree:
 
 ```
 git -C ../isetcam worktree prune
@@ -121,25 +108,51 @@ Then, after `tbUse`, remove every path entry under the working isetcam, add
 points into it. Do not switch the branch of the working isetcam checkout.
 Remove the worktree with `git -C ../isetcam worktree remove <dir>` when done.
 
+### Open issue: photocurrent noise is not reproducible (with Nicolas)
+
+The second validated call in `t_spatialCSFCMosaicEyeMovementsPhotocurrent`
+(`'whichNoisyInstanceNre', 'Photocurrent'`) gives different thresholds on
+identical runs. Two runs on 2026-12-22 gave `[0.0257 0.0530 0.1550 0.5346]` and
+`[0.0196 0.0521 0.1380 0.5609]`. The first call (Gaussian noise) reproduces
+exactly.
+
+Likely cause, from reading the code and not confirmed by experiment:
+`ISETBioCSFGenerator/computeFunctions/noisyInstances/nreNoisyInstancesPhotocurrentNoise.m`
+calls `osAddNoise` inside a `parfor` loop, and parallel workers use their own
+random streams, so the rng seed does not control the noise.
+
+The validation check on that call was removed in `a8c5a2f`, with a comment in
+the tutorial recording the old stored values. A note to Nicolas about it was
+drafted on 2026-12-22 for David to send. The same information is in `ISETBioCSFGenerator/CLAUDE.md`. Do not fix
+the noise code here unless David asks.
+
+Fixing this may shift other stored validation values. Changing how the noise is
+seeded can change the sequence of random draws elsewhere in a run, so calls that
+pass today could fail the 1% check afterwards. That is expected and easy to mop
+up (recompute and update the stored values), but plan for it.
+
+### Not verified here
+
+- Stage tutorials (`t_mRGCMosaicSynthesizeAtStage1/2/3` in isetbio): Nicolas
+  committed "Fixed mRGCTutorials Stages 1 - 3" on `tests_dhb`, but they have not
+  been run here since. As of isetbio `7ca143ac` all three carried `% SkipFile`
+  and `% UTTBSkip` in the header and `% ETTBSkip` in the examples block; check
+  whether those markers are still there.
+- The photocurrent tutorial has not been rerun since the check on its second
+  call was removed. Its first call passed in two runs on 2026-12-22.
+
 ### TODO, in order
 
-1. Wait for Nicolas to fix items 1 to 4 above, then pull isetbio and
-   ISETBioCSFGenerator.
-2. Rerun `ieValidate('csfgenerator','tutorials')`. Tutorials must pass before the
-   examples that call them can. Before the merge, 22 of 24 passed, 1 was broken
-   (the photocurrent tutorial), and 1 was skipped
-   (`t_rasterAOSLO_FullBiophysicalOS`).
-3. Rerun `ieExamples('csfgenerator')` and collect the computed thresholds for
-   every validated call, not just the first in each file.
-4. Rerun all five threshold cases against pre-irradiance ISETCam (see above)
-   with Nicolas's fixes in, to finish the test that was cut short.
-5. If the old-ISETCam test passed for all five cases, update the stored
-   `validationThresholds` in the ISETBioCSFGenerator tutorials to the values
-   computed with current code. Recompute them after Nicolas's fixes; do not
-   paste the 2026-12-17 numbers above without rerunning.
-6. Rerun `ieExamples('isetbio')` and `ieExamples('isetcam')` to confirm they are
-   clean. Expect the Stage tutorials to be skipped until Nicolas has them
-   running as a set from a clean checkout, at which point the skip markers
-   should come off.
-7. Decide whether to commit `outputfiles/2026-12-17/` and
-   `logfiles/2026-12-17/`.
+1. When Nicolas makes the photocurrent noise reproducible: pull, run the second
+   call of `t_spatialCSFCMosaicEyeMovementsPhotocurrent` twice to confirm the
+   thresholds repeat, then restore its `validationThresholds` with fresh values.
+   Expect that the fix may also move other stored thresholds; step 2 will show
+   which, and those then need updating too.
+2. Rerun `ieValidate('csfgenerator','tutorials')` and
+   `ieExamples('csfgenerator')` in full to confirm a clean pass on current code.
+3. Rerun `ieExamples('isetbio')` and `ieExamples('isetcam')` to confirm they are
+   clean. Run the Stage tutorials as a set from a clean checkout; if they work,
+   take the skip markers off.
+4. Follow the two `tests_dhb` pull requests through to merge.
+5. Decide whether to commit the `outputfiles/` and `logfiles/` folders for
+   2026-12-17 and 2026-12-21.
