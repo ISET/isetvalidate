@@ -44,7 +44,7 @@ two `tests_dhb` branches into `main` were still open on 2026-12-21; David is
 waiting for Brian Wandell to review them.
 
 Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/` and the
-matching `logfiles/` folders (untracked, not committed).
+matching `logfiles/` folders (committed 2026-12-22).
 
 ### What was run
 
@@ -154,5 +154,3 @@ up (recompute and update the stored values), but plan for it.
    clean. Run the Stage tutorials as a set from a clean checkout; if they work,
    take the skip markers off.
 4. Follow the two `tests_dhb` pull requests through to merge.
-5. Decide whether to commit the `outputfiles/` and `logfiles/` folders for
-   2026-12-17 and 2026-12-21.
