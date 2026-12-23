@@ -37,11 +37,10 @@ ISETBioCSFGenerator tutorials and examples are clean on current code, with one
 validation check removed (see "Open issue" below). The isetbio and isetcam
 example runs have not been repeated since 2026-12-17.
 
-Code state: isetcam `tests_dhb` at `ffaf81e1`, isetbio `tests_dhb` at `a8faa8d2`
-(includes Nicolas's fixes of 2026-12-18 to 12-20 and a merge of isetbio `main`),
-ISETBioCSFGenerator `main` at `a8bffed`. All pushed. The pull requests from the
-two `tests_dhb` branches into `main` were still open on 2026-12-21; David is
-waiting for Brian Wandell to review them.
+Code state: the isetcam and isetbio `tests_dhb` branches (isetcam `ffaf81e1`,
+isetbio `a8faa8d2`, which includes Nicolas's fixes of 2026-12-18 to 12-20) are
+merged into `main` and the branches are deleted. Work on `main` in all four
+repositories. ISETBioCSFGenerator `main` is at `a8bffed`.
 
 Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/` and the
 matching `logfiles/` folders (committed 2026-12-22).
@@ -177,8 +176,12 @@ up (recompute and update the stored values), but plan for it.
    `ieExamples('csfgenerator')` in full to confirm a clean pass on current code.
 3. Rerun `ieExamples('isetbio')` and `ieExamples('isetcam')`, the isetbio and
    isetcam test suites, and `ieValidateRDTFullAll`, to confirm they are clean.
-4. Stage tutorials: run their examples in order. If those work, take the skip
-   markers off all three as a set.
-5. Follow the two `tests_dhb` pull requests through to merge.
-6. Work through the R2027a list in isetbio's `CLAUDE.md`, including a full run
+4. Work through the R2027a list in isetbio's `CLAUDE.md`, including a full run
    of the suites in R2027a.
+
+Deferred (David, 2026-12-23: come back to this, not in the first pass):
+
+- Stage tutorials: run their examples in order. Once they are OK, change the
+  three from `% SkipFile` to `% SkipUnlessFull` as a set, so they run only in
+  full mode. Decide then what to do with their `% UTTBSkip` and `% ETTBSkip`
+  markers.
