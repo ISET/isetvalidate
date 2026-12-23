@@ -1,7 +1,11 @@
-function ieValidateRDTFullAll(varargin)
+function varargout = ieValidateRDTFullAll(varargin)
 % Full data check (no figures, no publish) of all validation functions
 %
 %    ieValidateFullAll(param,val, ...)
+%    obj = ieValidateFullAll(param,val, ...)
+%
+% The optional output is the UnitTest object. Its summaryReport property
+% has one entry per validation script, with a fullFailed field.
 %
 % Possible parameters are:
 %    'verbosity' -    high, med, low ...
@@ -97,6 +101,10 @@ if asAssertion
     summary = [obj.summaryReport{:}];
     success = ~any([summary.fullFailed]);
     assert(success, 'One or more validations failed.');
+end
+
+if (nargout > 0)
+    varargout{1} = obj;
 end
 
 end
