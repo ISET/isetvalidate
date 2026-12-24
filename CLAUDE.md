@@ -215,8 +215,9 @@ not finish. David is writing to Nicolas about it.
    Expect that the fix may also move other stored thresholds; step 2 will show
    which, and those then need updating too.
 2. After step 1, rerun `validate-all` to confirm a clean pass.
-3. Find out why `testSurroundConnectivityKnownDegenerateCells` fails (start by
-   running it in R2026a).
+3. `testSurroundConnectivityKnownDegenerateCells` failure: Nicolas is looking
+   into it (David, 2026-12-24). Do not investigate it here; check that it
+   passes once he has pushed a fix.
 4. Work through the R2027a list in isetbio's `CLAUDE.md`, including a full run
    of the suites in R2027a.
 
