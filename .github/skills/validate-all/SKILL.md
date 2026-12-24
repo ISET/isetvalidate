@@ -9,6 +9,11 @@ One shell driver runs eleven stages in order, each in its own MATLAB process,
 and writes a summary. Run it without stopping to ask questions. Do not fix
 anything while it runs; the job is to run and report.
 
+Every stage runs with `-nodisplay` except `rdt`, which needs a display: figure
+windows appear on screen for the few minutes it runs. Without one,
+`v_ibioRDT_oi` (which draws even when plots are off) makes MATLAB R2025b crash
+in a later script.
+
 ## Stages
 
 | Stage | What runs |

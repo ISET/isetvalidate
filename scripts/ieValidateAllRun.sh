@@ -95,10 +95,17 @@ for stage in $STAGES; do
     esac
     command="$setup ieValidateAllStage('$stage','$RUN_DIR','$MODE');"
 
+    # v_ibioRDT_oi draws even when plots are off, and that crashes a later
+    # script in R2025b when MATLAB has no display. So rdt runs with one.
+    case "$stage" in
+        rdt) displayFlag="" ;;
+        *) displayFlag="-nodisplay" ;;
+    esac
+
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] start $stage"
     rm -f "$RUN_DIR/$stage.json"
     startSeconds=$(date +%s)
-    "$MATLAB" -nodisplay -batch "$command" < /dev/null > "$RUN_DIR/$stage.log" 2>&1 &
+    "$MATLAB" $displayFlag -batch "$command" < /dev/null > "$RUN_DIR/$stage.log" 2>&1 &
     pid=$!
 
     timedOut=0

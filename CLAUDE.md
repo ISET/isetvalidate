@@ -13,8 +13,17 @@
   `David Brainard/ISETBioValidationFiles/gradleFiles/validationFull`. The hook has
   `generateGroundTruthDataIfNotFound` true, so do not run `ieValidateRDTFullAll`
   while that folder is missing or partly synced.
-- MATLAB is `/Applications/MATLAB_R2026a.app/bin/matlab`. For long runs use
+- MATLAB is `/Applications/MATLAB_R2026a.app/bin/matlab` on the desktop. David's
+  laptop has only `/Applications/MATLAB_R2025b.app`. For long runs use
   `-nodisplay -batch` so figure windows do not take over the screen.
+- To run everything unattended, use the `validate-all` skill
+  (`scripts/ieValidateAllRun.sh`). It runs eleven stages, each in its own
+  MATLAB, and writes a summary to `outputfiles/<date>/`.
+- The RDT validations crash MATLAB R2025b under `-nodisplay`: `v_ibioRDT_oi`
+  forces `generatePlots` true and draws, and MATLAB then segfaults when a later
+  script draws (the log shows it during `v_ibioRDT_osLinearFilters`, which is
+  not at fault). With a display (`-batch` alone) all 28 pass, so the driver runs
+  the `rdt` stage that way. Not tested in R2026a.
   `usejava('desktop')` returns false in R2026a even in the desktop; use
   `matlab.desktop.editor.isEditorAvailable` or `usejava('awt')` instead.
 - `ieExamples` (ExampleTestToolbox) catches errors and does not print them. To see
@@ -27,23 +36,24 @@
   `isetcam/validate` (`ieTutorialTest`, `isetbioTutorialTest`, and the sample
   runners).
 
-## Open work: example and tutorial failures (status 2026-12-22)
+## Open work: example and tutorial failures (status 2026-12-23)
 
 Remove this section once the TODO list below is done.
 
 ### Where things stand
 
-ISETBioCSFGenerator tutorials and examples are clean on current code, with one
-validation check removed (see "Open issue" below). The isetbio and isetcam
-example runs have not been repeated since 2026-12-17.
+A full `validate-all` run on 2026-12-23 (R2025b, full mode, laptop) was clean in
+10 of 11 stages; the exception is one ISETBio unit test (see "What was run").
+ISETBioCSFGenerator still has one validation check removed (see "Open issue"
+below).
 
 Code state: the isetcam and isetbio `tests_dhb` branches (isetcam `ffaf81e1`,
 isetbio `a8faa8d2`, which includes Nicolas's fixes of 2026-12-18 to 12-20) are
 merged into `main` and the branches are deleted. Work on `main` in all four
 repositories. ISETBioCSFGenerator `main` is at `a8bffed`.
 
-Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/` and the
-matching `logfiles/` folders (committed 2026-12-22).
+Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/`,
+`outputfiles/2026-12-23/` and the matching `logfiles/` folders.
 
 ### What was run
 
@@ -57,6 +67,22 @@ matching `logfiles/` folders (committed 2026-12-22).
   `t_BerkeleyAOTumblingEThreshold`, `t_spatialCSF_EMExamples`,
   `t_spatialCSF_TemporalFilterExamples` and `t_spatialCSF_mRGCExamples`. All four
   pass, every validated call. The full csfgenerator runs were not repeated.
+- 2026-12-23: the full `validate-all` run, R2025b, full mode, on isetcam
+  `86ebc1fd`, isetbio `e22776c0c`, ISETBioCSFGenerator `a8bffed`. Summary in
+  `outputfiles/2026-12-23/validateAll_summary_2026-12-23_160500.md`.
+  - ISETCam: unit tests 218 passed; tutorials 43 passed, 1 skipped; samples 130
+    passed, 7 skipped; examples 250 files, none failed.
+  - ISETBio: unit tests 117 passed, 1 failed; tutorials 62 passed, 13 skipped;
+    samples 43 passed, 16 skipped; examples 73 files, none failed.
+  - RDT validations: 28 passed, after the stage was changed to run with a
+    display (see "Running things here").
+  - ISETBioCSFGenerator: examples 17 files, none failed; tutorials 23 passed, 1
+    skipped (`t_rasterAOSLO_FullBiophysicalOS`).
+  - The failing unit test is
+    `test_mRGCMosaicPrebakedGoldenValues/testSurroundConnectivityKnownDegenerateCells`.
+    It expects RGCs 156, 264, 282 and 303 to have NaN surround weights and
+    finds none. Not investigated; it could be an R2025b difference or a stale
+    golden value.
 
 ### Resolved
 
@@ -159,11 +185,10 @@ up (recompute and update the stored values), but plan for it.
 
 ### Not verified here
 
-- The photocurrent tutorial has not been rerun since the check on its second
-  call was removed. Its first call passed in two runs on 2026-12-22.
-- The isetbio and isetcam test suites and example runs, and the RDT full
-  validation, have not been run since Nicolas's commits of 2026-12-18 to 12-20
-  or since the 2026-12-22 changes above.
+- Nothing has been run in R2026a since Nicolas's commits of 2026-12-18 to 12-20;
+  the 2026-12-23 run was R2025b only.
+- The isetbio local hook was replaced with the current template on the laptop
+  (2026-12-23) and worked in that run. The desktop's hook was not touched.
 
 ### TODO, in order
 
@@ -172,10 +197,9 @@ up (recompute and update the stored values), but plan for it.
    thresholds repeat, then restore its `validationThresholds` with fresh values.
    Expect that the fix may also move other stored thresholds; step 2 will show
    which, and those then need updating too.
-2. Rerun `ieValidate('csfgenerator','tutorials')` and
-   `ieExamples('csfgenerator')` in full to confirm a clean pass on current code.
-3. Rerun `ieExamples('isetbio')` and `ieExamples('isetcam')`, the isetbio and
-   isetcam test suites, and `ieValidateRDTFullAll`, to confirm they are clean.
+2. After step 1, rerun `validate-all` to confirm a clean pass.
+3. Find out why `testSurroundConnectivityKnownDegenerateCells` fails (start by
+   running it in R2026a).
 4. Work through the R2027a list in isetbio's `CLAUDE.md`, including a full run
    of the suites in R2027a.
 
