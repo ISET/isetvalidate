@@ -183,6 +183,23 @@ up (recompute and update the stored values), but plan for it.
   The remaining R2027a items are listed in isetbio's `CLAUDE.md` under "Open
   Work: MATLAB R2027a Prerelease Glitches".
 
+### `t_rasterAOSLO_FullBiophysicalOS` is skipped for size (2026-12-24)
+
+Run directly with default settings in R2025b on the laptop (64 GB RAM), it did
+not finish. David is writing to Nicolas about it.
+
+- Retinal images took about 46 minutes to compute and an hour to save. The
+  file (`ISETBioCSFGenerator/local/t_rasterAOSLO_FullBiophysicalOS/results/`)
+  was 140 GB; each of its three image lists is about 90 GB once loaded.
+- MATLAB was then killed (exit 137, no error, no crash dump) in the cone
+  excitations phase, at `oiArbitrarySequence` on the background images. A
+  second run started from the saved file died at the same step after 7
+  minutes, with system swap climbing from 5 GB to 64 GB. So it ran out of
+  memory.
+- Cone excitations, photocurrents and the video were never reached.
+- The tutorial now carries `% SkipFile` next to Nicolas's `% UTTBSkip`, with
+  a comment giving the reason. The output folder was deleted.
+
 ### Not verified here
 
 - Nothing has been run in R2026a since Nicolas's commits of 2026-12-18 to 12-20;
