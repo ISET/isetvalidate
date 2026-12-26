@@ -17,7 +17,7 @@
   (where the runs up to 2026-12-22 were done). His other laptop
   (`Davids-MacBook-Pro-841`, 64 GB RAM) has
   `/Applications/MATLAB_R2025b.app` and, since 2026-12-24, R2026b
-  (`/Applications/MATLAB_R2026b.app`, nothing run in it yet). For long runs use
+  (`/Applications/MATLAB_R2026b.app`; the full run of 2026-12-26 used it). For long runs use
   `-nodisplay -batch` so figure windows do not take over the screen.
 - To run everything unattended, use the `validate-all` skill
   (`scripts/ieValidateAllRun.sh`). It runs eleven stages, each in its own
@@ -26,7 +26,7 @@
   forces `generatePlots` true and draws, and MATLAB then segfaults when a later
   script draws (the log shows it during `v_ibioRDT_osLinearFilters`, which is
   not at fault). With a display (`-batch` alone) all 28 pass, so the driver runs
-  the `rdt` stage that way. Not tested in R2026a.
+  the `rdt` stage that way. Not tested without a display in R2026a or R2026b.
   `usejava('desktop')` returns false in R2026a even in the desktop; use
   `matlab.desktop.editor.isEditorAvailable` or `usejava('awt')` instead.
 - `ieExamples` (ExampleTestToolbox) catches errors and does not print them. To see
@@ -37,16 +37,19 @@
   `ieExamples`. `% UTTBSkip` skips a file in the old `ieValidate` tutorial runs.
   `% SkipFile` and `% SkipUnlessFull` are read only by the newer runners in
   `isetcam/validate` (`ieTutorialTest`, `isetbioTutorialTest`, and the sample
-  runners).
+  runners). Those newer runners also skip a file that has `% UTTBSkip`, in
+  every mode, so a file with both `% SkipUnlessFull` and `% UTTBSkip` never
+  runs.
 
-## Open work: example and tutorial failures (status 2026-12-23)
+## Open work: example and tutorial failures (status 2026-12-26)
 
 Remove this section once the TODO list below is done.
 
 ### Where things stand
 
-A full `validate-all` run on 2026-12-23 (R2025b, full mode, the R2025b laptop) was clean in
-10 of 11 stages; the exception is one ISETBio unit test (see "What was run").
+Full `validate-all` runs on 2026-12-23 (R2025b) and 2026-12-26 (R2026b), both
+in full mode on the R2025b laptop, were clean in 10 of 11 stages; the
+exception both times is one ISETBio unit test (see "What was run").
 ISETBioCSFGenerator still has one validation check removed (see "Open issue"
 below).
 
@@ -56,7 +59,7 @@ merged into `main` and the branches are deleted. Work on `main` in all four
 repositories. ISETBioCSFGenerator `main` is at `a8bffed`.
 
 Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/`,
-`outputfiles/2026-12-23/` and the matching `logfiles/` folders.
+`outputfiles/2026-12-23/`, `outputfiles/2026-12-26/` and the matching `logfiles/` folders.
 
 ### What was run
 
@@ -84,8 +87,19 @@ Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/`,
   - The failing unit test is
     `test_mRGCMosaicPrebakedGoldenValues/testSurroundConnectivityKnownDegenerateCells`.
     It expects RGCs 156, 264, 282 and 303 to have NaN surround weights and
-    finds none. Not investigated; it could be an R2025b difference or a stale
-    golden value.
+    finds none. Not investigated. It fails the same way in R2026b.
+- 2026-12-26: the full `validate-all` run again, R2026b Update 4, full mode,
+  on isetcam `86ebc1fd`, isetbio `63c1c4be2`, ISETBioCSFGenerator `bfb8374`.
+  Summary in `outputfiles/2026-12-26/validateAll_summary_2026-12-26_085146.md`.
+  No crashes. Every count matched the 2026-12-23 run, with the same single
+  unit test failure, except ISETBio tutorials (next item).
+  - The ISETBio tutorials stage was rerun after `% UTTBSkip` was removed from
+    the three Stage tutorials: 65 passed, 10 skipped (62 and 13 before). The
+    summary file's header shows the rerun's start time and stage list.
+  - The RDT stage ran with a display, so the no-display crash is untested in
+    R2026b.
+  - The ISETCam examples stage returned exit code 1 after saving complete
+    results, as it did on 2026-12-23. Cause unknown.
 
 ### Resolved
 
@@ -225,17 +239,17 @@ output was not inspected.
   file giving these results; the two failing Stage 2 examples each have a
   comment above them. The examples must be run in order.
 - On 2026-12-26 the three tutorials were changed from `% SkipFile` to
-  `% SkipUnlessFull` (they still carry `% UTTBSkip`). The runner sorts file
-  paths, so they run as Stage 1, 2, 3. They have not yet been run through
-  `isetbioTutorialTest` in full mode; the next `validate-all` full run will
-  do that.
+  `% SkipUnlessFull`. The runner sorts file paths, so they run as Stage 1,
+  2, 3. With `% UTTBSkip` still present the runner skipped them, so that
+  marker was removed too. They then passed through `isetbioTutorialTest` in
+  full mode under R2026b, from a clean start (0.5, 0.4 and 7.4 minutes).
 - Logs: `local/stageTutorials_R2025b/` and `local/stageExamples_R2025b/`
   (untracked, on the R2025b laptop only).
 
 ### Not verified here
 
 - Nothing has been run in R2026a since Nicolas's commits of 2026-12-18 to 12-20;
-  the 2026-12-23 run was R2025b only.
+  the 2026-12-23 run was R2025b and the 2026-12-26 run R2026b.
 
 ### TODO, in order
 
@@ -254,4 +268,3 @@ output was not inspected.
 Still open on the Stage tutorials (done otherwise, 2026-12-26):
 
 - The two failing Stage 2 examples (probably for Nicolas).
-- What to do with the three files' `% UTTBSkip` markers.
