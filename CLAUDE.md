@@ -13,8 +13,11 @@
   `David Brainard/ISETBioValidationFiles/gradleFiles/validationFull`. The hook has
   `generateGroundTruthDataIfNotFound` true, so do not run `ieValidateRDTFullAll`
   while that folder is missing or partly synced.
-- MATLAB is `/Applications/MATLAB_R2026a.app/bin/matlab` on the desktop. David's
-  laptop has only `/Applications/MATLAB_R2025b.app`. For long runs use
+- MATLAB is `/Applications/MATLAB_R2026a.app/bin/matlab` on David's M5 laptop
+  (where the runs up to 2026-12-22 were done). His other laptop
+  (`Davids-MacBook-Pro-841`, 64 GB RAM) has
+  `/Applications/MATLAB_R2025b.app` and, since 2026-12-24, R2026b
+  (`/Applications/MATLAB_R2026b.app`, nothing run in it yet). For long runs use
   `-nodisplay -batch` so figure windows do not take over the screen.
 - To run everything unattended, use the `validate-all` skill
   (`scripts/ieValidateAllRun.sh`). It runs eleven stages, each in its own
@@ -42,7 +45,7 @@ Remove this section once the TODO list below is done.
 
 ### Where things stand
 
-A full `validate-all` run on 2026-12-23 (R2025b, full mode, laptop) was clean in
+A full `validate-all` run on 2026-12-23 (R2025b, full mode, the R2025b laptop) was clean in
 10 of 11 stages; the exception is one ISETBio unit test (see "What was run").
 ISETBioCSFGenerator still has one validation check removed (see "Open issue"
 below).
@@ -162,9 +165,8 @@ up (recompute and update the stored values), but plan for it.
   order with default arguments from a clean start (no
   `isetbio/local/rgcResources/intermediateFiles`), all three ran to completion
   in R2026a and in the R2027a prerelease. "Ran to completion" means no error;
-  the output was not inspected. Their examples were not run. All three still
-  carry `% SkipFile` and `% UTTBSkip` in the header and `% ETTBSkip` in the
-  examples, so no runner executes them.
+  the output was not inspected. For the R2025b runs and the examples, see
+  "Stage tutorials and their examples in R2025b" below.
 - Lattice generation (which Stage 1 does by default) used to write into
   `isetbio/data/datafiles/rgc/lattices` and `.../cones/lattices`, leaving
   untracked files in the tracked tree. It now writes to
@@ -185,7 +187,7 @@ up (recompute and update the stored values), but plan for it.
 
 ### `t_rasterAOSLO_FullBiophysicalOS` is skipped for size (2026-12-24)
 
-Run directly with default settings in R2025b on the laptop (64 GB RAM), it did
+Run directly with default settings in R2025b on the R2025b laptop (64 GB RAM), it did
 not finish. David is writing to Nicolas about it.
 
 - Retinal images took about 46 minutes to compute and an hour to save. The
@@ -200,12 +202,40 @@ not finish. David is writing to Nicolas about it.
 - The tutorial now carries `% SkipFile` next to Nicolas's `% UTTBSkip`, with
   a comment giving the reason. The output folder was deleted.
 
+### Stage tutorials and their examples in R2025b (2026-12-24 to 12-26)
+
+Run on the R2025b laptop with `-nodisplay`, from a clean start (empty
+`isetbio/local/lattices`, no `intermediateFiles`). "Ran" means no error; the
+output was not inspected.
+
+- Tutorials with default arguments (2026-12-24): all three ran, in 1.0, 0.8
+  and 6.8 minutes. Stage 3 with defaults does sub-stage 3A only.
+- Examples (2026-12-24 and 12-25), each call run separately and in order with
+  a scratch runner, ignoring `% ETTBSkip`: 24 of 26 calls ran.
+  - Stage 1: 3 of 3, about 9 minutes.
+  - Stage 2: 9 of 11, about 6.7 hours. The two 7 degree mosaic calls take
+    about 3.2 hours each. The two failures are immediate and look like stale
+    examples: `macaqueTemporal9DegsMosaic` is not in
+    `synthesizedRGCmosaicNames`, and the `VSS2024TalkTemporal9DegsMosaic`
+    call loads a stage 2A mosaic file that no earlier example generates.
+  - Stage 3: 12 of 12, about 2.6 hours, 1.9 of them in the 25 degree stage 3A
+    call.
+- Each file's examples are one `%{ %}` block, so `ieExamples` treats them as
+  one example per file. They keep `% ETTBSkip`, now with a comment in each
+  file giving these results; the two failing Stage 2 examples each have a
+  comment above them. The examples must be run in order.
+- On 2026-12-26 the three tutorials were changed from `% SkipFile` to
+  `% SkipUnlessFull` (they still carry `% UTTBSkip`). The runner sorts file
+  paths, so they run as Stage 1, 2, 3. They have not yet been run through
+  `isetbioTutorialTest` in full mode; the next `validate-all` full run will
+  do that.
+- Logs: `local/stageTutorials_R2025b/` and `local/stageExamples_R2025b/`
+  (untracked, on the R2025b laptop only).
+
 ### Not verified here
 
 - Nothing has been run in R2026a since Nicolas's commits of 2026-12-18 to 12-20;
   the 2026-12-23 run was R2025b only.
-- The isetbio local hook was replaced with the current template on the laptop
-  (2026-12-23) and worked in that run. The desktop's hook was not touched.
 
 ### TODO, in order
 
@@ -221,9 +251,7 @@ not finish. David is writing to Nicolas about it.
 4. Work through the R2027a list in isetbio's `CLAUDE.md`, including a full run
    of the suites in R2027a.
 
-Deferred (David, 2026-12-23: come back to this, not in the first pass):
+Still open on the Stage tutorials (done otherwise, 2026-12-26):
 
-- Stage tutorials: run their examples in order. Once they are OK, change the
-  three from `% SkipFile` to `% SkipUnlessFull` as a set, so they run only in
-  full mode. Decide then what to do with their `% UTTBSkip` and `% ETTBSkip`
-  markers.
+- The two failing Stage 2 examples (probably for Nicolas).
+- What to do with the three files' `% UTTBSkip` markers.
