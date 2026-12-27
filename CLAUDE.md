@@ -33,6 +33,16 @@
   why an example failed, run the example text yourself inside a try/catch and
   print `getReport(ME)`. It also stops a file at its first failing example, so
   later examples in that file are not reached.
+- A `matlab -batch` run that prints all its output and then returns exit code
+  1, with no error and no crash dump: suspect MATLAB's `imageViewer` app.
+  `matlab -batch "imageViewer(rand(20,20,3))"` does this in R2025b and R2026b,
+  with or without a display and with no toolboxes loaded; deleting figures
+  afterwards does not help. Found 2026-12-26 by running `ieExamples` one
+  ISETCam folder, then one file, per MATLAB process and recording each exit
+  code. The one call in an example (`Demosaic`) is now commented out.
+  `isetcam/gui/ieViewer.m` still calls `imageViewer`. Checked and ruled out
+  along the way: `finish.m`, figure close and delete callbacks, timers, the
+  parallel pool, MEX files, and caught errors.
 - Skip markers: `% ETTBSkip` inside an example block skips that block in
   `ieExamples`. `% UTTBSkip` skips a file in the old `ieValidate` tutorial runs.
   `% SkipFile` and `% SkipUnlessFull` are read only by the newer runners in
@@ -99,7 +109,10 @@ Run summaries are in `outputfiles/2026-12-17/`, `outputfiles/2026-12-21/`,
   - The RDT stage ran with a display, so the no-display crash is untested in
     R2026b.
   - The ISETCam examples stage returned exit code 1 after saving complete
-    results, as it did on 2026-12-23. Cause unknown.
+    results, as it did on 2026-12-23. The cause was the `imageViewer` call in
+    a `Demosaic` example (see "Running things here"), since commented out.
+    Rerun on 2026-12-27 (R2026b) with that edit: exit code 0, 250 files, none
+    failed.
 
 ### Resolved
 
